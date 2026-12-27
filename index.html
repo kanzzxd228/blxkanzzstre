@@ -835,7 +835,7 @@
         </div>
 
 <div id="robuxSection">
-        <p id="rule2fa"><strong>Peraturan:</strong> top up Robux di atas 5.000 wajib menyalakan 2FA (verifikasi 2 langkah) di akun Roblox. Jangan pernah kirim kode verifikasi atau password ke siapa pun.</p>
+        <p id="rule2fa"><strong>Peraturan:</strong> top up Robux di atas 500 wajib menyalakan 2FA (verifikasi 2 langkah) di akun Roblox. Jangan pernah kirim kode verifikasi atau password ke siapa pun.</p>
         <!-- Slider + Input Kelipatan -->
         <div class="form-group">
           <label for="robuxSlider">Pilih Jumlah Robux (Geser atau Ketik)</label>
@@ -1151,7 +1151,7 @@
       const user = usernameInput.value.trim() || '-';
       const payment = getSelectedPayment();
       const order = getOrder(amount);
-      $('rule2fa').classList.toggle('wajib', amount > 5000);
+      $('rule2fa').classList.toggle('wajib', amount > 500);
 
       displayAmount.textContent = amount.toLocaleString('id-ID');
       robuxSlider.value = amount;
@@ -1416,7 +1416,7 @@ button.kc { padding: 10px 14px; border: 0; border-radius: 8px; background: #2563
 <form id="kcProfile" hidden>
   <label for="kcName">Nama</label><input id="kcName" maxlength="40" required>
   <p id="kcEmail"></p>
-  <button class="kc">Simpan</button> <button type="button" class="kc" id="kcOut2">Logout</button>
+  <button class="kc">Simpan</button> <button type="button" class="kc" id="kcSwitch">Ganti Akun</button> <button type="button" class="kc" id="kcOut2">Logout</button>
 </form>
 <button type="button" class="kc" id="kcOpen">💬 Chat Admin</button>
 <div id="kcPanel" hidden>
@@ -1440,7 +1440,7 @@ firebase.initializeApp({
 });
 const auth = firebase.auth(), db = firebase.firestore();
 const stamp = () => firebase.firestore.FieldValue.serverTimestamp();
-const login = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
+const login = () => auth.signInWithPopup(Object.assign(new firebase.auth.GoogleAuthProvider(), { customParameters: { prompt: 'select_account' } }))
   .catch(e => alert('Login gagal: ' + e.code));
 function addBubble(box, text, mine) {
   const d = document.createElement('div');
@@ -1537,6 +1537,7 @@ $('kcForm').onsubmit = e => {
   if (text) { $('kcText').value = ''; send(text); }
 };
 $('kcOut2').onclick = () => { pending = null; auth.signOut(); };
+$('kcSwitch').onclick = () => { pending = null; login(); };
 $('kcMe').onclick = () => { if (!user) return login(); $('kcProfile').hidden = !$('kcProfile').hidden; };
 $('kcProfile').onsubmit = async e => {
   e.preventDefault();
