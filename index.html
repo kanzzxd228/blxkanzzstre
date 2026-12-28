@@ -900,18 +900,18 @@
                 <span id="displayAmount">100</span> <span>RBX</span>
               </div>
               <div class="robux-input-wrap">
-                <input type="number" id="robuxInput" min="100" max="50000" step="100" value="100">
+                <input type="number" id="robuxInput" min="100" max="5000" step="100" value="100">
               </div>
             </div>
 
-            <input type="range" id="robuxSlider" min="100" max="50000" step="100" value="100">
+            <input type="range" id="robuxSlider" min="100" max="5000" step="100" value="100">
             <div class="slider-labels">
               <span>100 RBX</span>
-              <span>25.000 RBX</span>
-              <span>50.000 RBX</span>
+              <span id="midRobux">2.500 RBX</span>
+              <span id="maxRobux">5.000 RBX</span>
             </div>
           </div>
-          <p class="hint">Otomatis mengikuti kelipatan 100 (100, 200, 300, ... s/d 50.000 RBX).</p>
+          <p class="hint">Otomatis mengikuti kelipatan 100 (100, 200, 300, ... s/d <span id="maxHint">5.000</span> RBX).</p>
         </div>
 
 </div>
@@ -1008,7 +1008,7 @@
   <script>
     let PRICE_PER_100 = 13400;
     const MIN_ROBUX = 100;
-    const MAX_ROBUX = 50000;
+    let MAX_ROBUX = 5000;
     const STEP = 100;
     const WA_NUMBER = '628132115861';
 
@@ -1405,6 +1405,17 @@
     const picture = src => el('img', { src: String(src || '').startsWith('data:image/') ? src : '', alt: '', hidden: !src });
 
     window.kanzzStore = {
+      setRobuxMax(max) {
+        if (!(max >= MIN_ROBUX)) return;
+        MAX_ROBUX = max;
+        robuxInput.max = max;
+        document.getElementById('robuxSlider').max = max;
+        const text = n => n.toLocaleString('id-ID');
+        $('midRobux').textContent = text(Math.round(max / 200) * 100) + ' RBX';
+        $('maxRobux').textContent = text(max) + ' RBX';
+        $('maxHint').textContent = text(max);
+        updateUI(normalizeAmount(robuxInput.value));
+      },
       setAdminFee(fee) {
         if (!(fee >= 0)) return;
         ADMIN_FEE = fee;
@@ -1633,6 +1644,7 @@ db.collection('settings').doc('store').onSnapshot(d => {
   const data = d.data() || {};
   window.kanzzStore.setRobuxPrice(data.robuxPrice);
   window.kanzzStore.setAdminFee(data.adminFee ?? 154);
+  window.kanzzStore.setRobuxMax(data.robuxMax ?? 5000);
   catalogOn = !!data.catalog;
   applyCatalog();
 }, e => console.warn(e.code));
