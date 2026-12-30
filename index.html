@@ -1298,6 +1298,7 @@
       const pesan =
         `tanggal/hari : ${waktuPembelian}\n` +
         `detail : ${order.text}\n` +
+        jokiInfo() +
         `biaya admin : ${formatRupiah(order.fee)}\n` +
         `total : ${formatRupiah(order.total)}\n` +
         `pembayaran : ${payment}\n` +
@@ -1699,6 +1700,32 @@ window.kanzzChat = { order(text) { show(true); if (user) send(text); else pendin
     show('Periksa akun dulu sebelum membeli.');
     btn.scrollIntoView({ block: 'center' });
   }, true);
+})();
+</script>
+<script>
+// Form joki (sistem mabar): tidak meminta password atau kode apa pun
+(() => {
+  const group = document.getElementById('userGroup');
+  const box = document.createElement('div');
+  box.id = 'jokiFields';
+  box.className = 'form-group';
+  box.hidden = true;
+  box.innerHTML = `<label for="jokiTarget">Target joki</label>
+    <input type="text" id="jokiTarget" maxlength="200" placeholder="Contoh: selesaikan misi / kalahkan boss">
+    <label for="jokiTime" style="margin-top:10px">Jam bisa mabar</label>
+    <input type="text" id="jokiTime" maxlength="100" placeholder="Contoh: hari ini jam 19.00 WIB">
+    <p class="hint">Joki dilakukan lewat mabar, kamu main di akunmu sendiri. Jangan kirim password atau kode backup ke siapa pun.</p>`;
+  group.after(box);
+  const sync = () => {
+    const show = document.getElementById('tabJoki').classList.contains('active') && !group.hidden;
+    box.hidden = !show;
+    box.querySelectorAll('input').forEach(i => { i.required = show; });
+  };
+  const watch = new MutationObserver(sync);
+  watch.observe(group, { attributes: true, attributeFilter: ['hidden'] });
+  watch.observe(document.getElementById('tabJoki'), { attributes: true, attributeFilter: ['class'] });
+  window.jokiInfo = () => box.hidden ? '' :
+    `target joki : ${document.getElementById('jokiTarget').value.trim()}\njam mabar : ${document.getElementById('jokiTime').value.trim()}\n`;
 })();
 </script>
 </body>
