@@ -957,7 +957,7 @@
             <span>Pembayaran</span>
             <strong id="summaryPayment">QRIS</strong>
           </div>
-          <div class="summary-row"><span>Biaya Admin</span><span id="summaryFee">Rp154</span></div>
+          <div class="summary-row"><span id="feeLabel">Biaya Admin (1,7%)</span><span id="summaryFee">Rp228</span></div>
           <div class="summary-row total">
             <span>Total Harga</span>
             <strong id="summaryPrice">Rp13.400</strong>
@@ -1098,10 +1098,10 @@
     const $ = id => document.getElementById(id);
     const getPass = () => document.querySelector('input[name="pass"]:checked');
 
-    let ADMIN_FEE = 154;
+    let ADMIN_PERCENT = 1.7;
     function getOrder(amount) {
       const order = getBaseOrder(amount);
-      const fee = order.total > 0 ? ADMIN_FEE : 0;
+      const fee = Math.round(order.total * ADMIN_PERCENT / 100);
       $('summaryFee').textContent = formatRupiah(fee);
       return { text: order.text, total: order.total + fee, fee };
     }
@@ -1404,9 +1404,10 @@
         $('maxHint').textContent = text(max);
         updateUI(normalizeAmount(robuxInput.value));
       },
-      setAdminFee(fee) {
-        if (!(fee >= 0)) return;
-        ADMIN_FEE = fee;
+      setAdminPercent(percent) {
+        if (!(percent >= 0)) return;
+        ADMIN_PERCENT = percent;
+        $('feeLabel').textContent = `Biaya Admin (${percent.toLocaleString('id-ID')}%)`;
         updateUI(normalizeAmount(robuxInput.value));
       },
       setRobuxPrice(price) {
@@ -1631,7 +1632,7 @@ const applyCatalog = () => { if (catalogOn && games) window.kanzzStore.setCatalo
 db.collection('settings').doc('store').onSnapshot(d => {
   const data = d.data() || {};
   window.kanzzStore.setRobuxPrice(data.robuxPrice);
-  window.kanzzStore.setAdminFee(data.adminFee ?? 154);
+  window.kanzzStore.setAdminPercent(data.adminPercent ?? 1.7);
   window.kanzzStore.setRobuxMax(data.robuxMax ?? 5000);
   catalogOn = !!data.catalog;
   applyCatalog();
